@@ -28,6 +28,10 @@ inputs:
     description: "Headscale OS and Architecture (see https://github.com/juanfont/headscale/releases for options)"
     required: false
     default: "linux_amd64"
+  tailscale-version:
+    description: "Tailscale version to install, e.g. 1.104.7 (default: latest stable)"
+    required: false
+    default: ""
 
 runs:
   using: "composite"
@@ -74,9 +78,21 @@ runs:
     
     - id: install-tailscale-cli
       shell: bash
+      env:
+        TAILSCALE_VERSION: ${{ inputs.tailscale-version }}
       run: |
         echo "Installing Tailscale cli"
         curl -fsSL https://tailscale.com/install.sh | sh
+        if [ -n "$TAILSCALE_VERSION" ]; then
+          echo "Pinning Tailscale to $TAILSCALE_VERSION"
+          sudo apt-get install -y --allow-downgrades "tailscale=$TAILSCALE_VERSION"
+          INSTALLED_VERSION=$(tailscale version | head -1)
+          if [ "$INSTALLED_VERSION" != "$TAILSCALE_VERSION" ]; then
+            echo "::error::Installed Tailscale $INSTALLED_VERSION, expected $TAILSCALE_VERSION"
+            exit 1
+          fi
+        fi
+        tailscale version | head -1
 
     - id: configure-headscale-user
       shell: bash
