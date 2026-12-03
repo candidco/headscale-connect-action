@@ -37,6 +37,7 @@ The following inputs can be used as `step.with` keys:
 | `headscale-preauthkey-expiration` | String | `30m`               | The expiration time for the preauth key.                                                      |
 | `headscale-version`            | String | `0.27.1`            | The version of Headscale to install (minimum supported: 0.27.1).                              |
 | `headscale-os-arch`            | String | `linux_amd64`       | The OS and architecture for the Headscale binary.                                             |
+| `tailscale-version`            | String |                     | The Tailscale version to install (apt, Debian/Ubuntu runners). Empty installs the latest stable. |
 
 ## Outputs
 
